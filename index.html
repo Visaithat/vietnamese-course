@@ -90,6 +90,11 @@ kbd{background:var(--surface);border:1px solid var(--line);border-bottom-width:2
 /* Today */
 .banner{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:10px;font-size:.92rem}.banner>span{flex:1;min-width:0}.banner>.ic{color:var(--accent)}.banner.warn{background:var(--warn);border-color:var(--warnline)}.banner.warn>.ic{color:var(--warnink)}.banner button{padding:8px 12px}.banner .iconbtn{width:32px;height:32px;background:transparent;color:var(--muted)}
 .daycard{padding:24px}
+.revcard{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px;padding:16px 18px;border-color:var(--accent)}.revcard.done{border-color:var(--line)}
+.revcard .tic{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:var(--soft);color:var(--accent);flex:none}
+.revcard .rtx{flex:1 1 190px;min-width:0}.revcard .rtx b{display:block;font-size:1.05rem}.revcard .rtx small{display:block;color:var(--muted);font-size:.84rem;margin-top:2px}.revcard button{flex:0 1 auto;padding:13px 18px}
+.daycard .actions .lead{flex:1;max-width:340px;padding:15px 18px;font-size:1.05rem}
+@media(max-width:720px){.revcard button{flex:1 1 100%}}
 .daynav{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}
 .daystep{display:inline-flex;align-items:center;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:3px}
 .daystep .iconbtn{width:30px;height:30px;background:transparent;color:var(--muted)}.daystep .iconbtn:hover:not(:disabled){background:var(--chip);color:var(--ink)}.daystep .iconbtn:disabled{opacity:.3}.daystep .iconbtn .ic{width:16px;height:16px}
@@ -178,7 +183,7 @@ kbd{background:var(--surface);border:1px solid var(--line);border-bottom-width:2
 .wnew{font-size:.68rem;font-weight:700;background:var(--chip);color:var(--muted);border-radius:6px;padding:0 5px}.wmiss{color:var(--badink);background:var(--bad);border-radius:6px;padding:0 5px;font-size:.68rem;font-weight:700}
 .toolbar{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px;align-items:center}.toolbar input[type=search]{flex:1;min-width:180px;background:var(--surface);border:2px solid transparent;border-radius:12px;padding:10px 12px;outline:none}.toolbar input[type=search]:focus{border-color:var(--accent)}
 .swl{display:inline-flex;align-items:center;gap:8px;font-weight:600}
-.box{display:inline-block;min-width:20px;text-align:center;border-radius:6px;padding:0 5px;font-weight:700;font-size:.7rem;background:var(--chip);color:var(--muted)}.box.b1{background:var(--bad);color:var(--badink)}.box.b2{background:var(--warn);color:var(--warnink)}.box.b4,.box.b5{background:var(--good);color:var(--goodink)}
+.box{display:inline-block;min-width:20px;text-align:center;border-radius:6px;padding:0 5px;font-weight:700;font-size:.7rem;background:var(--chip);color:var(--muted)}.box.b1{background:var(--bad);color:var(--badink)}.box.b2{background:var(--warn);color:var(--warnink)}.box.b4,.box.b5,.box.b6,.box.b7{background:var(--good);color:var(--goodink)}
 .group{background:var(--card);border:1px solid var(--line);border-radius:20px;margin-bottom:14px;overflow:hidden}
 .gtitle{font-size:.74rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted2);padding:14px 16px 2px}
 .setrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 16px;border-top:1px solid var(--line)}.gtitle+.setrow,.group>.setrow:first-child{border-top:0}
@@ -357,6 +362,9 @@ footer{padding-bottom:max(20px,env(safe-area-inset-bottom))}
     <div class="group"><div class="gtitle">Look &amp; typing</div>
       <div class="setrow"><label for="themeSel">Theme</label><select id="themeSel"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
       <div class="setrow"><label for="telex">Built-in Telex<span class="sub">Turn off if you use Unikey or a Vietnamese keyboard</span></label><input type="checkbox" class="switch" id="telex"></div>
+    </div>
+    <div class="group"><div class="gtitle">Reviews</div>
+      <div class="setrow"><label for="revMax">Reviews a day<span class="sub">Words from your last lesson day are always included</span></label><select id="revMax"><option value="40">40 words</option><option value="60">60 words</option><option value="80">80 words</option><option value="100">100 words</option><option value="all">All due words</option></select></div>
     </div>
     <div class="group"><div class="gtitle">Progress</div>
       <div class="setrow"><label>Account<span class="sub" id="acctStatus"></span></label><button class="secondary" id="logoutBtn"><svg class="ic sm"><use href="#i-lock"/></svg>Log out</button></div>
@@ -16615,14 +16623,17 @@ let viewDay=null, dayLockTimer=null; // lesson shown on the Today card; null = t
 const sphUi={mode:'home',setId:null,method:null,draft:null,editI:-1,armDelete:false,pick:{},toPick:{},accts:null,acctErr:'',sending:false,notice:'',inboxId:null};
 function validSession(x){return x&&(x.steps||[]).every(s=>!s.id||wordOf(s.id))?x:null;}
 if(!validSession(session))session=null;
+// Review answers are saved one by one, so a review never needs resuming; word practice is only kept when no lesson is waiting
+const isSide=s=>!!s&&(s.kind==='review'||s.kind==='forgot');
+function keepSession(){return !session?pausedSession:isSide(session)?pausedSession:session.kind==='words'?(pausedSession||session):session;}
 var cloudDirty=false; // true while this device has changes the online database has not confirmed yet
-function save(o={}){store.set('vdc_progress',progress);store.set('vdc_srs',srs);store.set('vdc_forgot',forgot);store.set('vdc_settings',settings);store.set('vdc_sph',sph);store.set('vdc_session',session||pausedSession);store.set('vdc_savedAt',o.at||Date.now());if(!o.quiet)cloudDirty=true;saveStatus();if(!o.quiet)scheduleCloudWrite();}
+function save(o={}){store.set('vdc_progress',progress);store.set('vdc_srs',srs);store.set('vdc_forgot',forgot);store.set('vdc_settings',settings);store.set('vdc_sph',sph);store.set('vdc_session',keepSession());store.set('vdc_savedAt',o.at||Date.now());if(!o.quiet)cloudDirty=true;saveStatus();if(!o.quiet)scheduleCloudWrite();}
 
 // ---------- Accounts: progress kept in the online database (Supabase), merged with this browser ----------
 const SB_URL='https://ucnuozssxpumvmijrrmg.supabase.co', SB_KEY='sb_publishable_We2SZ5R3OSY_NGMqvzQHJQ_hWQrT7Ir'; // public "anon" key: it can only call the account functions, never read tables
 const hosted=!!(window.claude&&typeof window.claude.use==='function'); // opened on claude.ai
 const hhmm=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
-function snapshot(){return {app:'vietnamese-daily-course',v:1,savedAt:store.get('vdc_savedAt',0),progress,srs,forgot,settings,session:session||pausedSession,sph};}
+function snapshot(){return {app:'vietnamese-daily-course',v:1,savedAt:store.get('vdc_savedAt',0),progress,srs,forgot,settings,session:keepSession(),sph};}
 function mergeSph(a,b){
   const map={};
   for(const s of [...((a&&a.sets)||[]),...((b&&b.sets)||[])]){
@@ -16634,7 +16645,7 @@ function mergeSph(a,b){
 function applySnapshot(d,o={}){if(!d||d.app!=='vietnamese-daily-course')throw new Error('not a progress file');
   progress=Object.assign({done:{},streak:0,last:null},d.progress);srs=d.srs||{};forgot=d.forgot||{};Object.assign(settings,d.settings||{});
   sph=mergeSph(sph,d.sph||{sets:[]});rebuildSphWords();
-  const busy=o.fromSync&&session;if(!busy){session=null;pausedSession=validSession(d.session);}
+  const busy=o.fromSync&&session;if(!busy){session=null;pausedSession=isSide(d.session)?null:validSession(d.session);}
   save(o.fromSync?{at:d.savedAt,quiet:true}:{});syncSettingsUI();applyTheme();
   if(busy)updateStats();else if(document.querySelector('#view-sph.active'))renderSph();else renderToday();}
 const hasProgress=()=>Object.keys(srs).length>0||Object.keys(progress.done).length>0||(sph.sets||[]).some(s=>!s.deleted);
@@ -16646,9 +16657,10 @@ function mergeSnaps(a,b){
   const done={...(pa.done||{})};for(const [k,v] of Object.entries(pb.done||{})){const x=done[k];done[k]=x?{score:Math.max(x.score,v.score),date:Math.min(x.date,v.date)}:v;}
   const la=pa.last??-1,lb=pb.last??-1,last=Math.max(la,lb);
   const streak=Math.max(la===last?pa.streak||0:0,lb===last?pb.streak||0:0);
-  const sa=a.srs||{},sb=b.srs||{},srsM={},from={};
+  const sa={...(a.srs||{})},sb={...(b.srs||{})},srsM={},from={};repairSrs(sa,done);repairSrs(sb,done); // same scale on both sides before comparing
   for(const k of new Set([...Object.keys(sa),...Object.keys(sb)])){const x=sa[k],y=sb[k];
-    const useB=!x||(y&&(y.right+y.wrong>x.right+x.wrong||(y.right+y.wrong===x.right+x.wrong&&y.due>x.due)));srsM[k]=useB?y:x;from[k]=useB?b:a;}
+    const n=z=>z.right+z.wrong,l=z=>z.last??-1; // more practice wins, then the later review, then the earlier due date (asking once too often is safe, forgetting a word is not)
+    const useB=!x||(y&&(n(y)>n(x)||(n(y)===n(x)&&(l(y)>l(x)||(l(y)===l(x)&&y.due<x.due)))));srsM[k]=useB?y:x;from[k]=useB?b:a;}
   const fg={};for(const k of new Set([...Object.keys(a.forgot||{}),...Object.keys(b.forgot||{})])){const src=from[k]||newer;if((src.forgot||{})[k])fg[k]=src.forgot[k];}
   return {app:'vietnamese-daily-course',v:1,savedAt:Math.max(a.savedAt||0,b.savedAt||0),progress:{done,streak,last:last<0?null:last},srs:srsM,forgot:fg,settings:newer.settings||{},session:newer.session||null,sph:mergeSph(a.sph,b.sph)};
 }
@@ -16925,15 +16937,42 @@ COURSE.forEach(d=>{const add=t=>syllables(t).forEach(s=>{if(!SYL.has(s)){SYL.add
 function containsWord(sentence,vi){const s=' '+canon(sentence)+' ';return vi.split(/\s*(?:\.\.\.|…)\s*/).filter(Boolean).every(p=>{const c=canon(p);return !c||s.includes(' '+c+' ');});}
 
 // ---------- Spaced repetition (Leitner boxes) ----------
-const INTERVALS=[1,2,4,8,16];
-function dueIds(excludeDay){const t=today();return Object.keys(srs).filter(id=>WORDS[id]&&srs[id].due<=t&&WORDS[id].day!==excludeDay).sort((a,b)=>srs[a].due-srs[b].due||srs[a].box-srs[b].box);}
+// Each word: {box, due, right, wrong, learn: day it was first studied, last: day of its last scheduled review, v:2}. Days are numbers from today().
+const INTERVALS=[1,3,7,16,35,75,150], MAX_BOX=INTERVALS.length; // days until the next review, per box
+const gapOf=x=>INTERVALS[Math.min(MAX_BOX,Math.max(1,x.box))-1];
+const newSrs=()=>({box:1,due:today()+1,right:0,wrong:0,learn:today(),last:null,v:2});
+// The older version had boxes 1,2,4,8,16 days and let extra practice push a word up several boxes on one day.
+// Puts each old word back to the highest box it can really have earned in the time that passed, on the new scale. Runs once per word.
+const OLD_INTERVALS=[1,2,4,8,16], OLD_TO_NEW=[0,1,2,2,3,4];
+function repairSrs(map,done){let n=0;
+  for(const id of Object.keys(map)){const x=map[id];if(!x||x.v===2)continue;n++;
+    const box=Math.min(5,Math.max(1,x.box||1)),last=x.due-OLD_INTERVALS[box-1],never=!x.right&&!x.wrong,d=done[String(id).split('-')[0]];
+    const learn=Math.min(last,d?d.date:last);
+    let earned=1;for(let b=2,need=0;b<=5;b++){need+=OLD_INTERVALS[b-2];if(need<=last-learn)earned=b;}
+    const b=Math.min(box,earned);
+    map[id]={...x,box:OLD_TO_NEW[b],due:b<box?Math.min(x.due,last+OLD_INTERVALS[b-1]):x.due,learn,last:never?null:last,v:2};}
+  return n;}
+// The last day (before today) on which new words were studied, normally yesterday
+function lastLearnDay(){const t=today();let p=-1;for(const id in srs)if(WORDS[id]&&srs[id].learn<t&&srs[id].learn>p)p=srs[id].learn;return p;}
+// Every due word, most important first: the last lesson day, then words missed yesterday, then whatever is latest compared with its own interval
+function dueIds(){const t=today(),p=lastLearnDay();
+  const tier=x=>x.learn===p?0:x.box===1&&x.wrong&&x.last===t-1?1:2, late=x=>(t-x.due+1)/gapOf(x);
+  return Object.keys(srs).filter(id=>WORDS[id]&&srs[id].due<=t).sort((a,b)=>{const x=srs[a],y=srs[b];return tier(x)-tier(y)||late(y)-late(x)||x.due-y.due;});}
+const doneToday=()=>{const t=today();return Object.keys(srs).filter(id=>WORDS[id]&&srs[id].last===t&&srs[id].learn!==t).length;};
+// Today's reviews: all words of the last lesson day, filled up to the daily number
+function reviewQueue(){const all=dueIds(),p=lastLearnDay(),max=settings.reviews==='all'?Infinity:(+settings.reviews||80);
+  const first=all.filter(id=>srs[id].learn===p),room=Math.max(first.length,max-doneToday()),list=all.slice(0,room);
+  return {all,list,first:first.length,left:all.length-list.length,yesterday:p===today()-1};}
 function addForgot(id){const f=forgot[id]||{miss:0,fix:0};f.miss++;f.fix=0;f.last=today();forgot[id]=f;}
-function reviewResult(id,ok,hinted){
-  const s=srs[id]||{box:1,due:today(),right:0,wrong:0};
-  if(ok&&hinted){s.right++;s.due=today()+1;srs[id]=s;return;} // remembered with help: same box, back tomorrow
-  if(ok){s.box=Math.min(5,s.box+1);s.right++;if(forgot[id]&&++forgot[id].fix>=2)delete forgot[id];}
-  else{s.box=1;s.wrong++;addForgot(id);}
-  s.due=today()+INTERVALS[s.box-1];srs[id]=s;
+// A word only moves up a box in a review that was due. Extra practice never postpones it; a mistake always brings it back tomorrow.
+function reviewResult(id,ok,hinted,practice){
+  const t=today(),isNew=!srs[id],s=srs[id]||newSrs(),due=!isNew&&s.due<=t&&!practice;srs[id]=s;
+  if(!ok){s.box=1;s.wrong++;s.last=t;s.due=t+1;addForgot(id);return;}
+  s.right++;
+  if(!hinted&&forgot[id]&&++forgot[id].fix>=2)delete forgot[id];
+  if(!due)return;
+  if(!hinted)s.box=Math.min(MAX_BOX,s.box+1); // remembered with help: same box, back tomorrow
+  s.last=t;s.due=t+(hinted?1:gapOf(s));
 }
 const isPattern=w=>/\.\.\.|…/.test(w.vi);
 function pickMode(id){const w=WORDS[id],b=(srs[id]||{}).box||1;if(isPattern(w))return 'meaning';const m=b<=1?['meaning','listen','recall']:['recall','listen','meaning','recall'];return m[Math.floor(Math.random()*m.length)];}
@@ -16942,9 +16981,7 @@ function pickMode(id){const w=WORDS[id],b=(srs[id]||{}).box||1;if(isPattern(w))r
 const SEC_ORDER=['Review','Checkpoint test','Grammar','Learn','Spelling','Sentences','Reading','Your own sentence','Word order','Dialogue','Listening','Meaning'];
 function buildLesson(n){
   const d=dayMap[n],steps=[{t:'intro',sec:'Start'}];
-  const due=dueIds(n).slice(0,n>70?30:20); // more new words a day from day 71, so more reviews fit
-  due.forEach(id=>steps.push({t:'review',id,mode:pickMode(id),sec:'Review'}));
-  if(isCheckpoint(n)){const pool=COURSE.filter(x=>x.day<n&&x.day>=n-6).flatMap(x=>x.words).filter(w=>!due.includes(w.id));
+  if(isCheckpoint(n)){const pool=COURSE.filter(x=>x.day<n&&x.day>=n-6).flatMap(x=>x.words);
     shuffle(pool).slice(0,12).forEach(w=>steps.push({t:'review',id:w.id,mode:isPattern(w)?'meaning':['recall','listen','meaning'][Math.floor(Math.random()*3)],sec:'Checkpoint test'}));}
   (d.grammar||[]).forEach((g,i)=>steps.push({t:'grammar',day:n,i,sec:'Grammar'}));
   d.words.forEach(w=>steps.push({t:'learn',id:w.id,sec:'Learn'}));
@@ -16975,6 +17012,10 @@ function buildReview(ids,kind){
   const steps=[];ids.forEach((id,k)=>steps.push({t:'review',id,mode:kind==='forgot'?(isPattern(WORDS[id])?'meaning':k%2?'listen':'recall'):pickMode(id),sec:'Review'}));
   steps.push({t:'summary',sec:'Done'});return {kind,steps,i:0,results:[]};
 }
+// A lesson paused in the older version can hold review questions picked on another day: drop the unanswered ones
+function dropOldReviews(p){if(!p||p.kind!=='lesson')return p;
+  const map=[],steps=[];p.steps.forEach((st,k)=>{map[k]=steps.length;if(st.sec!=='Review'||(p.results||[]).some(r=>r.si===k))steps.push(st);});
+  p.steps=steps;(p.results||[]).forEach(r=>{r.si=map[r.si];});p.i=Math.min(map[p.i],steps.length-1);return p;}
 function startSession(s){hintsUsed=0;session=s;revisit=(s.results||[]).some(x=>x.si===s.i);attempt=revisit?2:1;save();showView('today');renderToday();}
 function record(ok,extra={}){const st=session.steps[session.i];
   if(attempt>1){const r=session.results.find(x=>x.si===session.i);if(r&&ok&&!revisit)r.retryOk=true;save();return;} // only the first try is scored
@@ -17000,8 +17041,8 @@ function renderToday(){
   const head=`<div class="lessonbar">${canBack?`<button class="iconbtn" id="backBtn" title="Previous step (←)" aria-label="Previous step">${ic('arrowl')}</button>`:''}<button class="iconbtn" id="quitBtn" title="Pause">${ic('pause')}</button><div class="progress"><div style="width:${session.i/(session.steps.length-1)*100}%"></div></div><span class="count">${session.i+1}/${session.steps.length}</span></div>`;
   box.innerHTML=head+`<div class="stage" id="stage"></div>`;
   if($('backBtn'))$('backBtn').onclick=back;
-  $('quitBtn').onclick=()=>{if(session.kind!=='words')pausedSession=session;session=null;save(); // word practice just ends: Continue on Today stays the day lesson
-    if(pausedSession&&pausedSession.kind==='sph'){sphUi.mode='set';sphUi.setId=pausedSession.setId;showView('sph');}
+  $('quitBtn').onclick=()=>{const keep=session.kind!=='words'&&!isSide(session);if(keep)pausedSession=session;session=null;save(); // word practice and reviews just end: Continue on Today stays the day lesson
+    if(keep&&pausedSession.kind==='sph'){sphUi.mode='set';sphUi.setId=pausedSession.setId;showView('sph');}
     else renderToday();};
   (RENDER[st.t]||RENDER.summary)(st,$('stage'));
   const inp=$('ans');if(inp&&!('ontouchstart'in window))inp.focus();
@@ -17011,7 +17052,7 @@ function dashboardHtml(){
   // The card normally shows the next lesson; the arrows and the list let you jump to any earlier (or already open) lesson
   const days=[];for(let k=1;k<=TOTAL_DAYS;k++)if(dayMap[k]&&unlocked(k))days.push(k);
   if(viewDay!==null&&!days.includes(viewDay))viewDay=null;
-  const n=viewDay!==null?viewDay:nd,isNow=n===nd,due=dueIds(nd).length;
+  const n=viewDay!==null?viewDay:nd,isNow=n===nd,q=reviewQueue(),due=q.all.length,todo=q.list.length,lead=todo&&isNow?'secondary lead':'primary';
   const paused=pausedSession||store.get('vdc_session',null);
   const pausedHere=!!paused&&(paused.kind==='lesson'?paused.day===n:isNow); // a paused lesson is offered on its own day
   let main='';
@@ -17030,8 +17071,11 @@ function dashboardHtml(){
     const nav=`<div class="daynav">${step}${right}</div><div class="daylock" id="dayLock" role="status" hidden></div>`;
     main=`${nav}<h2>${escapeHtml(d.title)}</h2>
     <div class="preview">${d.words.slice(0,8).map(w=>`<span>${escapeHtml(w.vi)}</span>`).join('')}${d.words.length>8?`<span class="more">+${d.words.length-8}</span>`:''}</div>
-    <div class="meta">${ic('sparkle','sm')} ${d.words.length} ${isNow?'new':'words'}${isNow&&due?` ${dot} ${ic('retry','sm')} ${Math.min(due,20)} review`:''}${cp?` ${dot} ${ic('star','sm')} week test`:''} ${dot} ${ic('clock','sm')} ${Math.round(12+d.words.length*1.3+(isNow?Math.min(due,n>70?30:20)*.4:0)+(d.grammar?d.grammar.length*1.5:0)+(d.reading?6:0)+(d.listen?4:0))} min</div>
-    <div class="actions">${pausedHere?`<button class="primary" id="resumeBtn">${ic('play')} Continue</button><button class="ghost" id="startBtn">Restart</button>`:`<button class="primary" id="startBtn">${isNow?ic('play')+' Start Day '+n:ic('retry')+' Practise Day '+n+' again'}</button>`}</div><button class="wordsbtn" id="wordsBtn"><span class="wic">${ic('pencil')}</span><span class="wtx"><b>Practise each word</b><small>Hear it, write it, one word at a time · ${d.words.length} words</small></span><span class="go">${ic('arrow','sm')}</span></button>`;}
+    <div class="meta">${ic('sparkle','sm')} ${d.words.length} ${isNow?'new':'words'}${cp?` ${dot} ${ic('star','sm')} week test`:''} ${dot} ${ic('clock','sm')} ${Math.round(12+d.words.length*1.3+(d.grammar?d.grammar.length*1.5:0)+(d.reading?6:0)+(d.listen?4:0))} min</div>
+    <div class="actions">${pausedHere?`<button class="${lead}" id="resumeBtn">${ic('play')} Continue</button><button class="ghost" id="startBtn">Restart</button>`:`<button class="${lead}" id="startBtn">${isNow?ic('play')+' Start Day '+n:ic('retry')+' Practise Day '+n+' again'}</button>`}</div><button class="wordsbtn" id="wordsBtn"><span class="wic">${ic('pencil')}</span><span class="wtx"><b>Practise each word</b><small>Hear it, write it, one word at a time · ${d.words.length} words</small></span><span class="go">${ic('arrow','sm')}</span></button>`;}
+  const when=q.yesterday?'yesterday':'your last lesson day',did=doneToday(),older=todo-q.first;
+  const revCard=todo?`<div class="panel revcard" id="revCard"><span class="tic">${ic('retry')}</span><div class="rtx"><b>Review first</b><small>${[q.first?`${q.first} from ${when}`:'',older?`${older} older`:'',`about ${Math.max(1,Math.round(todo*.17))} min`].filter(Boolean).join(' · ')}</small></div><button class="primary" id="revFirst">${ic('play')} ${did?'Continue':'Start'} review · ${todo}</button></div>`
+    :did?`<div class="panel revcard done" id="revCard"><span class="tic">${ic('check')}</span><div class="rtx"><b>Reviews done for today</b><small>${did} word${did===1?'':'s'} reviewed${q.left?` · ${q.left} more can wait, or use “to review” below`:''}</small></div></div>`:'';
   const extra=`<div class="tiles"><button class="tile" id="revBtn" ${due?'':'disabled'}><span class="tic">${ic('retry')}</span><span><b>${due}</b><small>to review</small></span></button>
   <button class="tile hot" id="fgBtn" ${fc?'':'disabled'}><span class="tic">${ic('forgot')}</span><span><b>${fc}</b><small>forgotten</small></span></button></div>`;
   bindDashboard=()=>{
@@ -17047,11 +17091,12 @@ function dashboardHtml(){
     if($('dayLast'))$('dayLast').onclick=()=>go(days[days.length-1]);
     if($('startBtn'))$('startBtn').onclick=()=>{if(pausedHere)pausedSession=null;const s=buildLesson(n);s.fromNext=isNow;startSession(s);}; // practising an earlier day keeps a paused lesson
     if($('wordsBtn'))$('wordsBtn').onclick=()=>startSession(buildWordPractice(n)); // keeps a paused lesson, so Continue still works afterwards
-    if($('resumeBtn'))$('resumeBtn').onclick=()=>{const p=pausedSession||store.get('vdc_session',null);pausedSession=null;startSession(p);};
-    if($('revBtn'))$('revBtn').onclick=()=>startSession(buildReview(dueIds(null).slice(0,30),'review'));
+    if($('resumeBtn'))$('resumeBtn').onclick=()=>{const p=pausedSession||store.get('vdc_session',null);pausedSession=null;startSession(dropOldReviews(p));};
+    if($('revFirst'))$('revFirst').onclick=()=>startSession(buildReview(reviewQueue().list,'review'));
+    if($('revBtn'))$('revBtn').onclick=()=>{const r=reviewQueue();startSession(buildReview(r.list.length?r.list:r.all.slice(0,30),'review'));};
     if($('fgBtn'))$('fgBtn').onclick=()=>startSession(buildReview(shuffle(Object.keys(forgot)).slice(0,25),'forgot'));
   };
-  return `${saveBannerHtml()}<div class="panel daycard">${main}</div>${extra}`;
+  return `${saveBannerHtml()}${revCard}<div class="panel daycard">${main}</div>${extra}`;
 }
 function openDayPicker(days,cur,nd,onPick){
   const old=document.querySelector('.daypop');if(old)old.remove();
@@ -17301,18 +17346,18 @@ const RENDER={
       <div class="actions"><button class="primary" id="doneBtn">${isSph?'Back to SPH':isLesson&&nd?'Back to Today':'Done'}</button></div>`;
     $('doneBtn').onclick=()=>{const setId=isSph?session.setId:null;if(isLesson&&session.fromNext!==false)viewDay=null; // finished the next lesson: the card moves on to the new next lesson
       const keepPaused=isLesson&&pausedSession&&pausedSession.kind==='lesson'&&pausedSession.day!==session.day; // an earlier day was practised: keep the paused lesson
-      session=null;if(!isSph&&!isWords&&!keepPaused)pausedSession=null;save();
+      session=null;if(isLesson&&!keepPaused)pausedSession=null;save(); // a review or word practice leaves a paused lesson waiting
       if(setId){sphUi.mode='set';sphUi.setId=setId;showView('sph');}else renderToday();};$('doneBtn').focus();}
 };
 function finishSession(){
   if(session.kind==='lesson'){const n=session.day,t=today();
-    dayMap[n].words.forEach(w=>{if(!srs[w.id])srs[w.id]={box:1,due:t+1,right:0,wrong:0};});
+    dayMap[n].words.forEach(w=>{if(!srs[w.id])srs[w.id]=newSrs();});
     const r=session.results.filter(x=>!x.retry),score=r.length?Math.round(r.filter(x=>x.ok).length/r.length*100):100;
-    const prev=progress.done[n];progress.done[n]={score:Math.max(score,prev?prev.score:0),date:t};
+    const prev=progress.done[n];progress.done[n]={score:Math.max(score,prev?prev.score:0),date:prev?prev.date:t}; // keeps the day it was first learned
     if(progress.last!==t){progress.streak=progress.last===t-1?progress.streak+1:1;progress.last=t;}
-  }else if(session.kind==='words'){ // word practice: feeds the memory boxes and Forgotten list, never marks the day done
+  }else if(session.kind==='words'){ // word practice: mistakes feed the memory boxes and Forgotten list; it never postpones a review or marks the day done
     const by={};session.results.forEach(r=>{if(r.id&&!r.retry)by[r.id]=(by[r.id]!==false)&&r.ok;});
-    Object.entries(by).forEach(([id,ok])=>{if(WORDS[id])reviewResult(id,ok,false);});
+    Object.entries(by).forEach(([id,ok])=>{if(WORDS[id])reviewResult(id,ok,false,true);});
   }else if(session.kind==='sph'){ // remember how this homework went; it does not touch course days or the memory boxes
     const set=sphSetById(session.setId);
     if(set){const r=session.results.filter(x=>!x.retry),score=r.length?Math.round(r.filter(x=>x.ok).length/r.length*100):100;
@@ -17323,7 +17368,7 @@ function finishSession(){
 
 // ---------- Stats, tabs, map, words, forgotten ----------
 function updateStats(){const done=Object.keys(progress.done).length;$('stDays').textContent=`${done} / ${TOTAL_DAYS}`;$('stBar').style.width=done/TOTAL_DAYS*100+'%';
-  $('stWords').textContent=Object.keys(srs).length;$('stDue').textContent=dueIds(null).length;
+  $('stWords').textContent=Object.keys(srs).length;$('stDue').textContent=dueIds().length;
   const live=progress.last!==null&&today()-progress.last<=1;$('stStreak').textContent=live?progress.streak:0;
   const fc=Object.keys(forgot).length;$('forgotBadge').hidden=!fc;$('forgotBadge').textContent=fc;}
 function showView(v){document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.view===v));document.querySelectorAll('.view').forEach(s=>s.classList.toggle('active',s.id==='view-'+v));
@@ -17351,13 +17396,13 @@ const hlTerms=(text,terms)=>{const t=String(text),low=t.split('').map(c=>stripAl
   const mark=new Array(t.length).fill(false);terms.forEach(q=>{if(!q)return;for(let k=low.indexOf(q);k>=0;k=low.indexOf(q,k+q.length))for(let m=0;m<q.length;m++)mark[k+m]=true;});
   let o='',on=false;for(let k=0;k<t.length;k++){if(mark[k]&&!on){o+='<mark>';on=true;}if(!mark[k]&&on){o+='</mark>';on=false;}o+=escapeHtml(t[k]);}return o+(on?'</mark>':'');};
 function wordRow(w,terms=[]){const s=srs[w.id],f=forgot[w.id],hit=terms.length&&!terms.every(q=>stripAll((w.vi+' '+w.en).toLowerCase()).includes(q));
-  return `<div class="wi"><div><div class="vi">${hlTerms(w.vi,terms)}</div><div class="en">${hlTerms(w.en,terms)}</div>${hit&&w.ex?`<div class="wex">${hlTerms(w.ex,terms)} <span>${hlTerms(w.exEn||'',terms)}</span></div>`:''}<div class="meta">Day ${w.day}${s?` · <span class="box b${s.box}" title="memory box ${s.box} of 5">${s.box}</span> · ${s.due<=today()?'<b>review today</b>':'review in '+(s.due-today())+'d'}`:' · <span class="wnew">new</span>'}${f?` · <span class="wmiss" title="forgotten ${f.miss} times">forgotten ×${f.miss}</span>`:''}</div></div><div class="btns">${sayBtns(w.vi)}</div></div>`;}
+  return `<div class="wi"><div><div class="vi">${hlTerms(w.vi,terms)}</div><div class="en">${hlTerms(w.en,terms)}</div>${hit&&w.ex?`<div class="wex">${hlTerms(w.ex,terms)} <span>${hlTerms(w.exEn||'',terms)}</span></div>`:''}<div class="meta">Day ${w.day}${s?` · <span class="box b${s.box}" title="memory box ${s.box} of ${MAX_BOX}">${s.box}</span> · ${s.due<=today()?'<b>review today</b>':'review in '+(s.due-today())+'d'}`:' · <span class="wnew">new</span>'}${f?` · <span class="wmiss" title="forgotten ${f.miss} times">forgotten ×${f.miss}</span>`:''}</div></div><div class="btns">${sayBtns(w.vi)}</div></div>`;}
 function wfActive(){return !!($('wordSearch').value.trim()||WF.scope!=='learned'||WF.box!=='any'||WF.due||WF.forgot||WF.stage||WF.sort!=='day');}
 function renderWordFilters(){
   const seg=(id,cur,opts,key)=>{$(id).innerHTML=opts.map(([v,l,n])=>`<button type="button" class="${String(cur)===String(v)?'on':''}" data-k="${key}" data-v="${v}">${l}${n!==undefined?`<i>${n}</i>`:''}</button>`).join('');};
   const all=Object.values(WORDS),learned=all.filter(w=>srs[w.id]).length;
   seg('wScope',WF.scope,[['learned','My words',learned],['all','All days',all.length]],'scope');
-  seg('wBox',WF.box,[['any','Any'],['new','New'],[1,'1'],[2,'2'],[3,'3'],[4,'4'],[5,'5']],'box');
+  seg('wBox',WF.box,[['any','Any'],['new','New'],[1,'1'],[2,'2'],[3,'3'],[4,'4'],[5,'5'],[6,'6'],[7,'7']],'box');
   $('wFlags').innerHTML=[['due','Due today',dueIds().length],['forgot','Forgotten',Object.keys(forgot).filter(id=>WORDS[id]).length]].map(([k,l,n])=>`<button type="button" class="${WF[k]?'on':''}" data-k="flag" data-v="${k}">${l}<i>${n}</i></button>`).join('');
   $('wStage').innerHTML=`<option value="0">All levels</option>`+STAGES.map((g,i)=>`<option value="${i+1}" ${WF.stage===i+1?'selected':''}>${escapeHtml(g.name)}</option>`).join('');
   $('wSort').innerHTML=Object.entries(SORTS).map(([k,l])=>`<option value="${k}" ${WF.sort===k?'selected':''}>${l}</option>`).join('');
@@ -17764,11 +17809,12 @@ function applyTheme(){const t=settings.theme||'auto',root=document.documentEleme
 $('themeBtn').onclick=()=>{settings.theme=$('themeBtn').dataset.dark?'light':'dark';save();syncSettingsUI();applyTheme();};
 $('helpBtn').onclick=()=>showView('help');$('saveChip').onclick=$('voiceChip').onclick=()=>showView('settings');
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme);
-function syncSettingsUI(){$('themeSel').value=settings.theme||'auto';$('voiceSource').value=settings.source;$('voiceSpeed').value=settings.speed;$('telex').checked=settings.telex;$('autoplay').checked=settings.autoplay;}
+function syncSettingsUI(){$('revMax').value=String(settings.reviews||80);$('themeSel').value=settings.theme||'auto';$('voiceSource').value=settings.source;$('voiceSpeed').value=settings.speed;$('telex').checked=settings.telex;$('autoplay').checked=settings.autoplay;}
 syncSettingsUI();
 $('voiceSource').onchange=e=>{settings.source=e.target.value;onlineFailed=false;save();updateVoiceStatus();};
 $('voiceSpeed').onchange=e=>{settings.speed=e.target.value;save();};
 $('themeSel').onchange=e=>{settings.theme=e.target.value;save();applyTheme();};
+$('revMax').onchange=e=>{settings.reviews=e.target.value;save();};
 $('telex').onchange=e=>{settings.telex=e.target.checked;save();};
 $('autoplay').onchange=e=>{settings.autoplay=e.target.checked;save();};
 $('testVoice').onclick=()=>speak('Xin chào! Rất vui được gặp bạn.');
@@ -17788,7 +17834,8 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.target.tagName==='
 // Testing helpers (console): VDC.shiftDays(1) moves the calendar forward one day
 window.VDC={shiftDays(n){store.set('vdc_clock',clock+n);location.reload();},resetClock(){store.set('vdc_clock',0);location.reload();},telex,grade,canon,applyTone};
 
-if(session){pausedSession=session;session=null;}
+if(session){pausedSession=isSide(session)?null:session;session=null;}
+if(ACCT&&repairSrs(srs,progress.done))save({at:store.get('vdc_savedAt',0),quiet:true}); // memory boxes saved by the older version; the next sync sends the repaired copy
 if(hosted){$('voiceHelpHosted').hidden=false;$('voiceHelpLocal').hidden=true;$('voiceSource').closest('.setrow').hidden=true;}
 applyTheme();
 $('logoutBtn').onclick=()=>signOut();$('syncNow').onclick=syncNow;
