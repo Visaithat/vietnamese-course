@@ -17008,6 +17008,14 @@ function buildWordPractice(n){
   steps.push({t:'summary',sec:'Done'});
   return {kind:'words',day:n,steps,i:0,results:[]};
 }
+// "Exercise vocabulary": no preview. Every typable word of the day is asked twice (hear it / read its meaning), all questions in random order.
+function buildVocabExercise(n){
+  const steps=[];
+  dayMap[n].words.filter(w=>!isPattern(w)).forEach(w=>{['audio','meaning'].forEach(mode=>steps.push({t:'spell',id:w.id,mode,sec:mode==='audio'?'Listening':'Meaning',noHints:true,copy:true}));});
+  let tries=0,a=shuffle(steps);while(tries++<30&&a.some((x,i)=>i&&x.id===a[i-1].id))a=shuffle(steps); // the same word never twice in a row
+  a.push({t:'summary',sec:'Done'});
+  return {kind:'words',ex:true,day:n,steps:a,i:0,results:[]};
+}
 function buildReview(ids,kind){
   const steps=[];ids.forEach((id,k)=>steps.push({t:'review',id,mode:kind==='forgot'?(isPattern(WORDS[id])?'meaning':k%2?'listen':'recall'):pickMode(id),sec:'Review'}));
   steps.push({t:'summary',sec:'Done'});return {kind,steps,i:0,results:[]};
@@ -17072,7 +17080,7 @@ function dashboardHtml(){
     main=`${nav}<h2>${escapeHtml(d.title)}</h2>
     <div class="preview">${d.words.slice(0,8).map(w=>`<span>${escapeHtml(w.vi)}</span>`).join('')}${d.words.length>8?`<span class="more">+${d.words.length-8}</span>`:''}</div>
     <div class="meta">${ic('sparkle','sm')} ${d.words.length} ${isNow?'new':'words'}${cp?` ${dot} ${ic('star','sm')} week test`:''} ${dot} ${ic('clock','sm')} ${Math.round(12+d.words.length*1.3+(d.grammar?d.grammar.length*1.5:0)+(d.reading?6:0)+(d.listen?4:0))} min</div>
-    <div class="actions">${pausedHere?`<button class="${lead}" id="resumeBtn">${ic('play')} Continue</button><button class="ghost" id="startBtn">Restart</button>`:`<button class="${lead}" id="startBtn">${isNow?ic('play')+' Start Day '+n:ic('retry')+' Practise Day '+n+' again'}</button>`}</div><button class="wordsbtn" id="wordsBtn"><span class="wic">${ic('pencil')}</span><span class="wtx"><b>Practise each word</b><small>Hear it, write it, one word at a time · ${d.words.length} words</small></span><span class="go">${ic('arrow','sm')}</span></button>`;}
+    <div class="actions">${pausedHere?`<button class="${lead}" id="resumeBtn">${ic('play')} Continue</button><button class="ghost" id="startBtn">Restart</button>`:`<button class="${lead}" id="startBtn">${isNow?ic('play')+' Start Day '+n:ic('retry')+' Practise Day '+n+' again'}</button>`}</div><button class="wordsbtn" id="wordsBtn"><span class="wic">${ic('pencil')}</span><span class="wtx"><b>Practise each word</b><small>Hear it, write it, one word at a time · ${d.words.length} words</small></span><span class="go">${ic('arrow','sm')}</span></button><button class="wordsbtn" id="exBtn"><span class="wic">${ic('order')}</span><span class="wtx"><b>Exercise vocabulary</b><small>Shuffled, no preview · ${d.words.filter(w=>!isPattern(w)).length*2} questions</small></span><span class="go">${ic('arrow','sm')}</span></button>`;}
   const when=q.yesterday?'yesterday':'your last lesson day',did=doneToday(),older=todo-q.first;
   const revCard=todo?`<div class="panel revcard" id="revCard"><span class="tic">${ic('retry')}</span><div class="rtx"><b>Review first</b><small>${[q.first?`${q.first} from ${when}`:'',older?`${older} older`:'',`about ${Math.max(1,Math.round(todo*.17))} min`].filter(Boolean).join(' · ')}</small></div><button class="primary" id="revFirst">${ic('play')} ${did?'Continue':'Start'} review · ${todo}</button></div>`
     :did?`<div class="panel revcard done" id="revCard"><span class="tic">${ic('check')}</span><div class="rtx"><b>Reviews done for today</b><small>${did} word${did===1?'':'s'} reviewed${q.left?` · ${q.left} more can wait, or use “to review” below`:''}</small></div></div>`:'';
@@ -17090,6 +17098,7 @@ function dashboardHtml(){
     if($('dayNow'))$('dayNow').onclick=()=>go(nd);
     if($('dayLast'))$('dayLast').onclick=()=>go(days[days.length-1]);
     if($('startBtn'))$('startBtn').onclick=()=>{if(pausedHere)pausedSession=null;const s=buildLesson(n);s.fromNext=isNow;startSession(s);}; // practising an earlier day keeps a paused lesson
+    if($('exBtn'))$('exBtn').onclick=()=>startSession(buildVocabExercise(n));
     if($('wordsBtn'))$('wordsBtn').onclick=()=>startSession(buildWordPractice(n)); // keeps a paused lesson, so Continue still works afterwards
     if($('resumeBtn'))$('resumeBtn').onclick=()=>{const p=pausedSession||store.get('vdc_session',null);pausedSession=null;startSession(dropOldReviews(p));};
     if($('revFirst'))$('revFirst').onclick=()=>startSession(buildReview(reviewQueue().list,'review'));
@@ -17338,7 +17347,7 @@ const RENDER={
     const bySec={};r.forEach(x=>{const s=bySec[x.sec]=bySec[x.sec]||[0,0];s[1]++;if(x.ok)s[0]++;});
     const isLesson=session.kind==='lesson',isSph=session.kind==='sph',isWords=session.kind==='words',nd=nextDay();
     const C=2*Math.PI*52;
-    el.innerHTML=`<div class="kind">${isLesson?`Day ${session.day} complete`:isWords?`Day ${session.day} · word practice complete`:isSph?'Homework complete':'Review complete'}</div>
+    el.innerHTML=`<div class="kind">${isLesson?`Day ${session.day} complete`:isWords?`Day ${session.day} · ${session.ex?'vocabulary exercise':'word practice'} complete`:isSph?'Homework complete':'Review complete'}</div>
       <div class="score"><svg class="ring" viewBox="0 0 120 120"><circle class="ring-bg" cx="60" cy="60" r="52"/><circle class="ring-fg" cx="60" cy="60" r="52" stroke-dasharray="${(pct/100*C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 60 60)"/></svg><b>${pct}%</b></div>
       <p class="meaning">${ok} of ${r.length} correct on the first try${hinted?` (${hinted} with hints)`:''}.${fixed?` ${fixed} more fixed with Try again.`:''}</p>
       <div class="secrows">${SEC_ORDER.filter(s=>bySec[s]).map(s=>`<div class="secrow">${ic(SEC_ICON[s]||'note','sm')}<span>${s}</span><b>${bySec[s][0]}/${bySec[s][1]}</b></div>`).join('')}</div>
@@ -17385,9 +17394,9 @@ function renderMap(){const nd=nextDay();let h='';
   $('mapGrid').innerHTML=h;
   const nt=$('mapGrid').querySelector('.daytile.next');if(nt&&nd>7)nt.scrollIntoView({block:'center'});
   $('mapGrid').querySelectorAll('.daytile[data-day]').forEach(b=>b.onclick=()=>{const n=+b.dataset.day,d=dayMap[n];
-    $('mapDetail').innerHTML=`<div class="panel" style="margin-top:12px"><div class="rowbetween"><div><span class="daylabel">Day ${n}</span><h2 style="margin:6px 0 0">${escapeHtml(d.title)}</h2></div><div class="actions" style="margin:0"><button class="wordsbtn compact" id="mapWords">${ic('pencil')} Practise each word</button><button class="primary" id="mapStart">${progress.done[n]?ic('retry')+'Practise again':ic('play')+'Start'}</button></div></div>
+    $('mapDetail').innerHTML=`<div class="panel" style="margin-top:12px"><div class="rowbetween"><div><span class="daylabel">Day ${n}</span><h2 style="margin:6px 0 0">${escapeHtml(d.title)}</h2></div><div class="actions" style="margin:0"><button class="wordsbtn compact" id="mapWords">${ic('pencil')} Practise each word</button><button class="wordsbtn compact" id="mapEx">${ic('order')} Exercise vocabulary</button><button class="primary" id="mapStart">${progress.done[n]?ic('retry')+'Practise again':ic('play')+'Start'}</button></div></div>
       <div class="wordlist" style="margin-top:12px">${d.words.map(w=>`<div class="wi"><div><div class="vi">${escapeHtml(w.vi)}</div><div class="en">${escapeHtml(w.en)}</div></div><div class="btns">${sayBtns(w.vi)}</div></div>`).join('')}</div></div>`;
-    $('mapStart').onclick=()=>startSession(buildLesson(n));$('mapWords').onclick=()=>startSession(buildWordPractice(n));$('mapDetail').scrollIntoView({behavior:'smooth'});});}
+    $('mapStart').onclick=()=>startSession(buildLesson(n));$('mapWords').onclick=()=>startSession(buildWordPractice(n));$('mapEx').onclick=()=>startSession(buildVocabExercise(n));$('mapDetail').scrollIntoView({behavior:'smooth'});});}
 // ---------- Words page: search + filters ----------
 const WF={scope:'learned',box:'any',due:false,forgot:false,stage:0,sort:'day'};
 const SORTS={day:'Day order',az:'A–Z (Vietnamese)',due:'Review soonest',weak:'Weakest first',missed:'Most forgotten'};
