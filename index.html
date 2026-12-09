@@ -249,6 +249,93 @@ footer{padding-bottom:max(20px,env(safe-area-inset-bottom))}
 .sphpaste textarea{width:100%;min-height:220px;font:inherit;line-height:1.55;padding:12px;border:2px solid transparent;border-radius:14px;background:var(--surface);color:var(--ink);resize:vertical}
 .sphpaste textarea:focus{border-color:var(--accent);outline:none;background:var(--card)}
 .wi.sph-set{width:100%;justify-content:space-between;text-align:left}
+/* Onboarding: calm 2-step welcome + clean lesson browser */
+.onb{display:none;min-height:100vh;min-height:100dvh}
+body.onboarding .onb{display:block;animation:fade .2s ease-out}
+body.onboarding header.top,body.onboarding main,body.onboarding footer{display:none}
+.onb-wel{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:max(20px,env(safe-area-inset-top)) 20px max(28px,env(safe-area-inset-bottom))}
+.onb-wel-in{width:100%;max-width:480px}
+.onb-wel-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}
+.onb-wel h1{margin:0;font-size:clamp(1.6rem,5vw,2.1rem);letter-spacing:-.03em}
+.onb-wel-sub{margin:6px 0 24px;color:var(--muted);font-size:1.02rem}
+.onb-choices{display:grid;gap:12px}
+.onb-choice{display:flex;align-items:center;gap:16px;width:100%;text-align:left;padding:18px 20px;border-radius:20px;background:var(--card);border:1.5px solid var(--line);box-shadow:var(--shadow);transition:border-color .15s,transform .12s,background .15s}
+.onb-choice:active{transform:translateY(1px)}
+@media(hover:hover){.onb-choice:hover{border-color:var(--accent)}.onb-choice:hover .onb-go{transform:translateX(3px);color:var(--accent)}}
+.onb-choice.main{border-color:var(--accent);background:var(--card)}
+.onb-cic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;flex:none;background:var(--surface);color:var(--accent)}
+.onb-choice.main .onb-cic{background:var(--accent);color:var(--onaccent)}
+.onb-ctx{min-width:0;flex:1}.onb-ctx b{display:block;font-size:1.04rem;color:var(--ink);line-height:1.25}.onb-ctx span{display:block;font-size:.88rem;color:var(--muted);margin-top:3px;line-height:1.4;font-weight:400}
+.onb-go{color:var(--muted2);flex:none;display:grid;place-items:center;transition:transform .15s,color .15s}
+.onb-wel-note{margin:18px 0 0;text-align:center;font-size:.82rem;color:var(--muted2)}
+/* Step 2: clean lesson & vocab browser */
+.onb-wrap{max-width:960px;margin:auto;padding:max(16px,env(safe-area-inset-top)) 20px max(32px,env(safe-area-inset-bottom))}
+.onb-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.onb-back{padding:8px 12px 8px 8px;border-radius:12px;background:transparent;color:var(--ink);font-size:.92rem}
+.onb-back:hover{background:var(--chip)}
+.onb-hd{margin-bottom:14px}.onb-hd h1{margin:0;font-size:clamp(1.35rem,3.6vw,1.75rem)}.onb-hd p{margin:4px 0 0;color:var(--muted);font-size:.92rem}
+.onb-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.onb-tabs{display:inline-flex;gap:3px;padding:4px;background:var(--chip);border-radius:14px;flex:none}
+.onb-tabs button{background:transparent;color:var(--muted);padding:7px 12px;border-radius:10px;font-size:.84rem;white-space:nowrap}
+.onb-tabs button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}
+.onb-bar .wsearch{flex:1 1 220px;background:var(--card);border:1.5px solid var(--line);border-radius:14px}.onb-bar .wsearch:focus-within{border-color:var(--accent)}
+.onb-bar .wsearch input{padding:9px 8px;font-size:.94rem}
+.onb-split{display:grid;grid-template-columns:minmax(280px,340px) minmax(0,1fr);gap:16px;align-items:start}
+.onb-list{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);height:calc(100vh - 220px);min-height:420px;max-height:680px;min-width:0;overflow-y:auto;overflow-x:hidden;padding:6px;-webkit-overflow-scrolling:touch}
+.onb-qnote{padding:6px 10px 8px;font-size:.78rem;color:var(--muted)}
+.onb-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 10px;border-radius:14px;background:transparent;border:1.5px solid transparent;transition:background .12s,border-color .12s}
+.onb-row:hover{background:var(--surface)}
+.onb-row.sel{background:var(--soft);border-color:var(--accent)}
+.onb-num{min-width:34px;height:30px;padding:0 6px;border-radius:9px;background:var(--surface);color:var(--muted);font-size:.8rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:2px;flex:none;font-variant-numeric:tabular-nums}
+.onb-row.sel .onb-num{background:var(--accent);color:var(--onaccent)}
+.onb-num.cp{color:var(--warnink)}.onb-row.sel .onb-num.cp{color:var(--onaccent)}
+.onb-rtx{min-width:0;flex:1}
+.onb-rt{display:flex;align-items:center;gap:6px;font-size:.94rem;font-weight:600;color:var(--ink);min-width:0}
+.onb-rt>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.onb-rw{display:block;font-size:.8rem;color:var(--muted);font-weight:400;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.onb-rgo{display:none;color:var(--muted2);flex:none}
+.onb-tag{font-size:.68rem;font-weight:700;padding:1px 6px;border-radius:99px;background:var(--good);color:var(--goodink);flex:none}
+.onb-row mark,.onb-words mark{background:var(--warn);color:var(--warnink);border-radius:4px;padding:0 2px}
+.onb-panel{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);position:sticky;top:16px;height:calc(100vh - 220px);min-height:420px;max-height:680px;display:flex;flex-direction:column;overflow:hidden}
+.onb-sheet-bar{display:none;align-items:center;justify-content:space-between;gap:8px;padding:max(12px,env(safe-area-inset-top)) 14px 10px;border-bottom:1px solid var(--line);background:var(--card);flex:none}
+.onb-panel-hd{padding:18px 20px 14px;border-bottom:1px solid var(--line);flex:none}
+.onb-panel-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
+.onb-panel-hd h2{margin:0;font-size:clamp(1.3rem,3vw,1.6rem);line-height:1.2}
+.onb-pmeta{margin:5px 0 0;font-size:.84rem;color:var(--muted)}
+.onb-stepbtns{display:inline-flex;align-items:center;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:2px}
+.onb-stepbtns .iconbtn{width:30px;height:30px;background:transparent;color:var(--muted)}.onb-stepbtns .iconbtn:hover:not(:disabled){background:var(--chip);color:var(--ink)}
+.onb-stepbtns .onb-pos{font-size:.76rem;font-weight:700;color:var(--muted);padding:0 6px;font-variant-numeric:tabular-nums}
+.onb-panel-body{padding:4px 20px 14px;overflow-y:auto;flex:1;min-height:0;-webkit-overflow-scrolling:touch}
+.onb-words{display:flex;flex-direction:column}
+.onb-wrow{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.onb-wrow:last-child{border-bottom:0}
+.onb-wrow .wtx{min-width:0;flex:1}.onb-wrow .vi{font-weight:600;font-size:1rem;line-height:1.3}.onb-wrow .en{font-size:.88rem;color:var(--muted);margin-top:1px;line-height:1.35}
+.onb-wrow .iconbtn{width:34px;height:34px;flex:none}.onb-wrow .iconbtn .ic{width:17px;height:17px}
+.onb-foot{padding:14px 20px;border-top:1px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;flex:none}
+.onb-foot small{color:var(--muted);font-size:.82rem}
+.onb-foot .primary{padding:13px 20px;font-size:.98rem;flex:none}
+.daytile.skipped{opacity:.72;background:var(--surface);border-style:dashed;border-color:var(--line)}
+.daytile.skipped .st{color:var(--muted2);font-size:.66rem;font-weight:700}
+@media(max-width:819px){
+  .onb-wrap{padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+  .onb-bar{flex-direction:column;align-items:stretch;gap:8px}
+  .onb-tabs{display:flex;width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}.onb-tabs::-webkit-scrollbar{display:none}
+  .onb-tabs button{flex:1;padding:8px 10px}
+  .onb-bar .wsearch{flex:none;width:100%}
+  .onb-bar .wsearch input{font-size:16px}
+  .onb-split{grid-template-columns:minmax(0,1fr)}
+  .onb-list{height:auto;max-height:none;min-height:0;min-width:0;max-width:100%;overflow:hidden;border-radius:18px}
+  .onb-row{padding:12px 10px;max-width:100%}
+  .onb-rgo{display:inline-flex}
+  .onb-panel{display:none;position:fixed;inset:0;z-index:95;top:0;height:auto;max-height:none;min-height:0;border-radius:0;border:0;box-shadow:none}
+  .onb-panel.open{display:flex;animation:fade .16s ease-out}
+  .onb-sheet-bar{display:flex}
+  .onb-panel-hd{padding:12px 16px}.onb-panel-hd .onb-stepbtns{display:none}
+  .onb-panel-body{padding:2px 16px 14px}
+  .onb-foot{padding:12px 16px max(12px,env(safe-area-inset-bottom));flex-direction:column;align-items:stretch;gap:6px;text-align:center}
+  .onb-foot .primary{width:100%;min-height:50px;font-size:1rem}
+  .onb-foot small{order:2}
+}
 </style>
 </head>
 <body>
@@ -308,6 +395,7 @@ footer{padding-bottom:max(20px,env(safe-area-inset-bottom))}
     <button class="primary" id="authGo" type="submit">Log in</button>
   </form>
 </div>
+<div class="onb" id="onboarding" aria-label="Course preview and starting day"></div>
 <header class="top">
   <div class="bar">
     <div class="brand"><span class="logo">Vi</span><span class="bname">Tiếng Việt<small>220 days · to B2</small></span></div>
@@ -338,7 +426,7 @@ footer{padding-bottom:max(20px,env(safe-area-inset-bottom))}
 </header>
 <main>
   <section class="view active" id="view-today"><div id="today"></div></section>
-  <section class="view" id="view-map"><div class="panel"><div class="vhead"><h2>Course map</h2><span class="small legend"><span><svg class="ic sm"><use href="#i-check"/></svg>done</span><span><svg class="ic sm"><use href="#i-star"/></svg>checkpoint</span></span></div><div id="mapGrid"></div></div><div id="mapDetail"></div></section>
+  <section class="view" id="view-map"><div class="panel"><div class="vhead"><h2>Course map</h2><div class="rowbetween" style="gap:10px"><span class="small legend"><span><svg class="ic sm"><use href="#i-check"/></svg>done</span><span><svg class="ic sm"><use href="#i-star"/></svg>checkpoint</span></span><button type="button" class="secondary" id="mapStartDayBtn" style="padding:7px 12px;font-size:.84rem"><svg class="ic sm"><use href="#i-sparkle"/></svg>Starting day</button></div></div><div id="mapGrid"></div></div><div id="mapDetail"></div></section>
   <section class="view" id="view-forgot"><div class="panel" id="forgotPanel"></div></section>
   <section class="view" id="view-words"><div class="panel">
     <div class="wfilter">
@@ -368,6 +456,7 @@ footer{padding-bottom:max(20px,env(safe-area-inset-bottom))}
     </div>
     <div class="group"><div class="gtitle">Progress</div>
       <div class="setrow"><label>Account<span class="sub" id="acctStatus"></span></label><button class="secondary" id="logoutBtn"><svg class="ic sm"><use href="#i-lock"/></svg>Log out</button></div>
+      <div class="setrow"><label>Starting day<span class="sub" id="startDayStatus"></span></label><button class="secondary" id="changeStartBtn"><svg class="ic sm"><use href="#i-map"/></svg>Browse &amp; choose</button></div>
       <div class="setrow"><label>Sync<span class="sub" id="syncStatus"></span></label><button class="ghost" id="syncNow"><svg class="ic sm"><use href="#i-retry"/></svg>Sync now</button></div>
       <div class="setrow"><label>Backup<span class="sub" id="backupMsg"></span></label><button class="secondary" id="exportBtn"><svg class="ic sm"><use href="#i-download"/></svg>Export</button><button class="secondary" id="importBtn"><svg class="ic sm"><use href="#i-upload"/></svg>Import</button><input type="file" id="importFile" accept=".json,application/json" hidden></div>
     </div>
@@ -16607,7 +16696,8 @@ const LAST_DAY=COURSE.length?COURSE[COURSE.length-1].day:0; // last day with les
 // ---------- Saved state ----------
 const clock=store.get('vdc_clock',0); // day offset, only used for testing
 const today=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5)+clock;
-let progress=Object.assign({done:{},streak:0,last:null},store.get('vdc_progress',{}));
+let progress=Object.assign({done:{},streak:0,last:null,startDay:1,onboarded:false},store.get('vdc_progress',{}));
+const startDay=()=>Math.max(1,Math.min(LAST_DAY||TOTAL_DAYS,+progress.startDay||1));
 let srs=store.get('vdc_srs',{});       // word id -> {box, due, right, wrong}
 let forgot=store.get('vdc_forgot',{}); // word id -> {miss, fix, last}
 let sph=Object.assign({sets:[]},store.get('vdc_sph',{}));
@@ -16621,6 +16711,7 @@ let session=store.get('vdc_session',null);
 let pausedSession=null, bindDashboard=()=>{};
 let viewDay=null, dayLockTimer=null; // lesson shown on the Today card; null = the next lesson to do
 const sphUi={mode:'home',setId:null,method:null,draft:null,editI:-1,armDelete:false,pick:{},toPick:{},accts:null,acctErr:'',sending:false,notice:'',inboxId:null};
+const onb={open:false,closable:false,step:'welcome',stage:1,q:'',day:1,mobileDetail:false,list:[]};
 function validSession(x){return x&&(x.steps||[]).every(s=>!s.id||wordOf(s.id))?x:null;}
 if(!validSession(session))session=null;
 // Review answers are saved one by one, so a review never needs resuming; word practice is only kept when no lesson is waiting
@@ -16643,12 +16734,13 @@ function mergeSph(a,b){
 }
 // fromSync: data that came from the other device; keep its time and keep a lesson that is running here
 function applySnapshot(d,o={}){if(!d||d.app!=='vietnamese-daily-course')throw new Error('not a progress file');
-  progress=Object.assign({done:{},streak:0,last:null},d.progress);srs=d.srs||{};forgot=d.forgot||{};Object.assign(settings,d.settings||{});
+  progress=Object.assign({done:{},streak:0,last:null,startDay:1,onboarded:false},d.progress);srs=d.srs||{};forgot=d.forgot||{};Object.assign(settings,d.settings||{});
   sph=mergeSph(sph,d.sph||{sets:[]});rebuildSphWords();
   const busy=o.fromSync&&session;if(!busy){session=null;pausedSession=isSide(d.session)?null:validSession(d.session);}
+  if(o.fromSync&&onb.open&&!onb.closable&&(Object.keys(progress.done).length||progress.onboarded)){raw.del(skey('vdc_fresh'));closeOnboarding();}
   save(o.fromSync?{at:d.savedAt,quiet:true}:{});syncSettingsUI();applyTheme();
   if(busy)updateStats();else if(document.querySelector('#view-sph.active'))renderSph();else renderToday();}
-const hasProgress=()=>Object.keys(srs).length>0||Object.keys(progress.done).length>0||(sph.sets||[]).some(s=>!s.deleted);
+const hasProgress=()=>Object.keys(srs).length>0||Object.keys(progress.done).length>0||!!progress.onboarded||startDay()>1||(sph.sets||[]).some(s=>!s.deleted);
 const canonical=v=>v&&typeof v==='object'?Array.isArray(v)?'['+v.map(canonical).join(',')+']':'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canonical(v[k])).join(',')+'}':JSON.stringify(v===undefined?null:v);
 const dataKey=d=>canonical({progress:d.progress,srs:d.srs,forgot:d.forgot,session:d.session||null,sph:d.sph||null});
 // Combine two copies so work done on either device is kept: every finished day, and for each word the copy that saw more practice
@@ -16657,12 +16749,14 @@ function mergeSnaps(a,b){
   const done={...(pa.done||{})};for(const [k,v] of Object.entries(pb.done||{})){const x=done[k];done[k]=x?{score:Math.max(x.score,v.score),date:Math.min(x.date,v.date)}:v;}
   const la=pa.last??-1,lb=pb.last??-1,last=Math.max(la,lb);
   const streak=Math.max(la===last?pa.streak||0:0,lb===last?pb.streak||0:0);
+  const sd=(newer.progress&&+newer.progress.startDay)||+pa.startDay||+pb.startDay||1;
+  const onboarded=!!(pa.onboarded||pb.onboarded||Object.keys(done).length>0||sd>1);
   const sa={...(a.srs||{})},sb={...(b.srs||{})},srsM={},from={};repairSrs(sa,done);repairSrs(sb,done); // same scale on both sides before comparing
   for(const k of new Set([...Object.keys(sa),...Object.keys(sb)])){const x=sa[k],y=sb[k];
     const n=z=>z.right+z.wrong,l=z=>z.last??-1; // more practice wins, then the later review, then the earlier due date (asking once too often is safe, forgetting a word is not)
     const useB=!x||(y&&(n(y)>n(x)||(n(y)===n(x)&&(l(y)>l(x)||(l(y)===l(x)&&y.due<x.due)))));srsM[k]=useB?y:x;from[k]=useB?b:a;}
   const fg={};for(const k of new Set([...Object.keys(a.forgot||{}),...Object.keys(b.forgot||{})])){const src=from[k]||newer;if((src.forgot||{})[k])fg[k]=src.forgot[k];}
-  return {app:'vietnamese-daily-course',v:1,savedAt:Math.max(a.savedAt||0,b.savedAt||0),progress:{done,streak,last:last<0?null:last},srs:srsM,forgot:fg,settings:newer.settings||{},session:newer.session||null,sph:mergeSph(a.sph,b.sph)};
+  return {app:'vietnamese-daily-course',v:1,savedAt:Math.max(a.savedAt||0,b.savedAt||0),progress:{done,streak,last:last<0?null:last,startDay:sd,onboarded},srs:srsM,forgot:fg,settings:newer.settings||{},session:newer.session||null,sph:mergeSph(a.sph,b.sph)};
 }
 // One call to a database function (see supabase_setup.sql)
 async function rpc(fn,args,keepalive){let r;
@@ -16689,7 +16783,7 @@ async function writeCloud(){if(!ACCT)return;clearTimeout(cloud.timer);cloud.time
 async function pullCloud(){if(!ACCT||cloud.pulling)return;cloud.pulling=true;
   try{const r=await rpc('load_progress',{p_token:ACCT.token});cloud.state='ok';cloud.err='';cloud.pulled=true;
     const remote=r&&r.data&&r.data.app==='vietnamese-daily-course'?{...r.data,savedAt:r.saved_at||r.data.savedAt||0}:null;
-    if(!remote){if(hasProgress())await writeCloud();else{cloud.last=Date.now();cloudDirty=false;}}
+    if(!remote){if(hasProgress())await writeCloud();else{cloud.last=Date.now();cloudDirty=false;if(!onb.open&&!session&&!Object.keys(progress.done).length&&!progress.onboarded)openOnboarding({closable:false});}}
     else{const local=snapshot(),merged=mergeSnaps(local,remote);
       if(dataKey(merged)!==dataKey(local))applySnapshot(merged,{fromSync:true});
       if(dataKey(merged)!==dataKey(remote))await writeCloud();else{cloud.last=Date.now();cloudDirty=false;}}
@@ -16710,7 +16804,7 @@ const AUTH_MSG={name_taken:'This name is already taken. Choose another one.',bad
 function setAuthMode(m){authMode=m;const reg=m==='register';
   document.querySelectorAll('#authForm .seg button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.mode===m)));
   $('authTitle').textContent=reg?'Create your account':'Welcome back';
-  $('authSub').textContent=reg?'Pick a name and a password. Your progress is saved online.':'Log in to continue your course.';
+  $('authSub').textContent=reg?'Pick a name and a password. Next, you can preview all 220 days and choose where to start.':'Log in to continue your course.';
   $('authGo').textContent=reg?'Create account':'Log in';$('nameHint').hidden=$('passHint').hidden=!reg;
   $('authPass').autocomplete=reg?'new-password':'current-password';$('authErr').hidden=true;}
 document.querySelectorAll('#authForm .seg button').forEach(b=>b.onclick=()=>setAuthMode(b.dataset.mode));
@@ -16723,7 +16817,9 @@ $('authForm').onsubmit=async e=>{e.preventDefault();const name=$('authName').val
   if(!/^https?:\/\//.test(SB_URL))return show('The database is not set up yet.');
   $('authGo').disabled=true;err.hidden=true;
   try{const r=await rpc(reg?'register':'login',{p_name:name,p_password:pass});
-    raw.set('vdc_account',{name:r.name,display:r.display||r.name,token:r.token});location.reload();}
+    raw.set('vdc_account',{name:r.name,display:r.display||r.name,token:r.token});
+    if(reg)raw.set('vdc:'+r.name+':vdc_fresh',true);
+    location.reload();}
   catch(x){show(AUTH_MSG[x.code]||'Something went wrong: '+x.message);$('authGo').disabled=false;}};
 let signingOut=false;
 async function signOut(msg){if(signingOut)return;signingOut=true;
@@ -16981,7 +17077,7 @@ function pickMode(id){const w=WORDS[id],b=(srs[id]||{}).box||1;if(isPattern(w))r
 const SEC_ORDER=['Review','Checkpoint test','Grammar','Learn','Spelling','Sentences','Reading','Your own sentence','Word order','Dialogue','Listening','Meaning'];
 function buildLesson(n){
   const d=dayMap[n],steps=[{t:'intro',sec:'Start'}];
-  if(isCheckpoint(n)){const pool=COURSE.filter(x=>x.day<n&&x.day>=n-6).flatMap(x=>x.words);
+  if(isCheckpoint(n)){const s=startDay(),pool=COURSE.filter(x=>x.day<n&&x.day>=n-6&&(x.day>=s||progress.done[x.day])).flatMap(x=>x.words);
     shuffle(pool).slice(0,12).forEach(w=>steps.push({t:'review',id:w.id,mode:isPattern(w)?'meaning':['recall','listen','meaning'][Math.floor(Math.random()*3)],sec:'Checkpoint test'}));}
   (d.grammar||[]).forEach((g,i)=>steps.push({t:'grammar',day:n,i,sec:'Grammar'}));
   d.words.forEach(w=>steps.push({t:'learn',id:w.id,sec:'Learn'}));
@@ -17038,8 +17134,8 @@ function requeue(id){ // ask a missed review word once more at the end of the re
 }
 
 // ---------- Today view ----------
-function nextDay(){for(let n=1;n<=TOTAL_DAYS;n++)if(dayMap[n]&&!progress.done[n])return n;return null;}
-const unlocked=n=>n===1||!!progress.done[n-1]||!!progress.done[n];
+function nextDay(){const s=startDay();for(let n=s;n<=TOTAL_DAYS;n++)if(dayMap[n]&&!progress.done[n])return n;return null;}
+const unlocked=n=>n<=startDay()||!!progress.done[n-1]||!!progress.done[n];
 function renderToday(){
   updateStats();
   const box=$('today');
@@ -17086,12 +17182,16 @@ function dashboardHtml(){
     :did?`<div class="panel revcard done" id="revCard"><span class="tic">${ic('check')}</span><div class="rtx"><b>Reviews done for today</b><small>${did} word${did===1?'':'s'} reviewed${q.left?` · ${q.left} more can wait, or use “to review” below`:''}</small></div></div>`:'';
   const extra=`<div class="tiles"><button class="tile" id="revBtn" ${due?'':'disabled'}><span class="tic">${ic('retry')}</span><span><b>${due}</b><small>to review</small></span></button>
   <button class="tile hot" id="fgBtn" ${fc?'':'disabled'}><span class="tic">${ic('forgot')}</span><span><b>${fc}</b><small>forgotten</small></span></button></div>`;
+  const startBanner=!Object.keys(progress.done).length&&!store.get('vdc_startBannerNo',false)
+    ?`<div class="banner" id="startBanner">${ic('map')}<span>${startDay()>1?`Starting from <b>Day ${startDay()}</b>.`:`Want to start on a different day?`}</span><button class="secondary" id="openStartBtn">${startDay()>1?'Change day':'Pick a day'}</button><button class="iconbtn" id="hideStartBanner" title="Dismiss" aria-label="Dismiss">${ic('x','sm')}</button></div>`:'';
   bindDashboard=()=>{
     const go=k=>{clearTimeout(dayLockTimer);viewDay=k===nd?null:k;renderToday();};
     const showLock=()=>{const b=$('dayNext'),m=$('dayLock');if(!b||!m)return;
       m.innerHTML=`${ic('lock','sm')}<span>Complete Day ${n} to unlock Day ${n+1}</span>`;m.hidden=false;
       b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');
       clearTimeout(dayLockTimer);dayLockTimer=setTimeout(()=>{const x=$('dayLock');if(x)x.hidden=true;},3500);};
+    if($('openStartBtn'))$('openStartBtn').onclick=()=>openOnboarding({closable:true});
+    if($('hideStartBanner'))$('hideStartBanner').onclick=()=>{store.set('vdc_startBannerNo',true);const x=$('startBanner');if(x)x.remove();};
     if($('dayPrev'))$('dayPrev').onclick=()=>go(days[days.indexOf(n)-1]);
     if($('dayNext'))$('dayNext').onclick=()=>{const idx=days.indexOf(n);if(idx<days.length-1)go(days[idx+1]);else if(n<LAST_DAY&&dayMap[n+1])showLock();};
     if($('dayPick'))$('dayPick').onclick=()=>openDayPicker(days,n,nd,go);
@@ -17105,7 +17205,7 @@ function dashboardHtml(){
     if($('revBtn'))$('revBtn').onclick=()=>{const r=reviewQueue();startSession(buildReview(r.list.length?r.list:r.all.slice(0,30),'review'));};
     if($('fgBtn'))$('fgBtn').onclick=()=>startSession(buildReview(shuffle(Object.keys(forgot)).slice(0,25),'forgot'));
   };
-  return `${saveBannerHtml()}${revCard}<div class="panel daycard">${main}</div>${extra}`;
+  return `${saveBannerHtml()}${startBanner}${revCard}<div class="panel daycard">${main}</div>${extra}`;
 }
 function openDayPicker(days,cur,nd,onPick){
   const old=document.querySelector('.daypop');if(old)old.remove();
@@ -17383,15 +17483,16 @@ function updateStats(){const done=Object.keys(progress.done).length;$('stDays').
 function showView(v){document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.view===v));document.querySelectorAll('.view').forEach(s=>s.classList.toggle('active',s.id==='view-'+v));
   if(v==='map')renderMap();if(v==='words'){renderWordFilters();renderWords();}if(v==='forgot')renderForgot();if(v==='today')renderToday();if(v==='sph'){renderSph();pullSphInbox();}}
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>showView(t.dataset.view));
-function renderMap(){const nd=nextDay();let h='';
+function renderMap(){const nd=nextDay(),sd=startDay();let h='';
   for(let wk=0;wk*7<TOTAL_DAYS;wk++){const first=wk*7+1,sg=STAGES.find(s=>s.from===first);
     if(sg)h+=`<div class="stagehead"><span>${sg.name}</span><small>Days ${sg.from}–${sg.to} · ${dayMap[sg.from]?sg.sub:'coming soon'}</small></div>`;
     h+=`<div class="week">Week ${wk+1}</div><div class="daygrid">`;
-    for(let n=first;n<=Math.min(first+6,TOTAL_DAYS);n++){const d=dayMap[n],done=progress.done[n],open=unlocked(n)&&d;
+    for(let n=first;n<=Math.min(first+6,TOTAL_DAYS);n++){const d=dayMap[n],done=progress.done[n],open=unlocked(n)&&d,skip=n<sd&&!done;
       const mark=done?ic('check','sm'):isCheckpoint(n)?ic('star','sm'):open?'':ic('lock','sm');
-      h+=`<button class="daytile ${done?'done':''} ${n===nd?'next':''} ${open?'':'locked'} ${isCheckpoint(n)?'cp':''} ${d?'':'soon'}" data-day="${n}" ${open?'':'disabled'} title="${d?escapeHtml(d.title):''}"><b>${n}</b><span class="tt">${d?escapeHtml(d.title):'Coming soon'}</span>${done?`<span class="sc">${done.score}%</span>`:''}<span class="st">${mark}</span></button>`;}
+      h+=`<button class="daytile ${done?'done':''} ${skip?'skipped':''} ${n===nd?'next':''} ${open?'':'locked'} ${isCheckpoint(n)?'cp':''} ${d?'':'soon'}" data-day="${n}" ${open?'':'disabled'} title="${d?escapeHtml(d.title)+(skip?' (skipped — tap to practise)':''):''}"><b>${n}</b><span class="tt">${d?escapeHtml(d.title):'Coming soon'}</span>${done?`<span class="sc">${done.score}%</span>`:''}<span class="st">${mark}</span></button>`;}
     h+='</div>';}
   $('mapGrid').innerHTML=h;
+  if($('mapStartDayBtn'))$('mapStartDayBtn').onclick=()=>openOnboarding({closable:true});
   const nt=$('mapGrid').querySelector('.daytile.next');if(nt&&nd>7)nt.scrollIntoView({block:'center'});
   $('mapGrid').querySelectorAll('.daytile[data-day]').forEach(b=>b.onclick=()=>{const n=+b.dataset.day,d=dayMap[n];
     $('mapDetail').innerHTML=`<div class="panel" style="margin-top:12px"><div class="rowbetween"><div><span class="daylabel">Day ${n}</span><h2 style="margin:6px 0 0">${escapeHtml(d.title)}</h2></div><div class="actions" style="margin:0"><button class="wordsbtn compact" id="mapWords">${ic('pencil')} Practise each word</button><button class="wordsbtn compact" id="mapEx">${ic('order')} Exercise vocabulary</button><button class="primary" id="mapStart">${progress.done[n]?ic('retry')+'Practise again':ic('play')+'Start'}</button></div></div>
@@ -17809,17 +17910,217 @@ if(canShare()){
   addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pullSphInbox();});
 }
 
+// ---------- Onboarding: calm 2-step welcome + clean lesson browser ----------
+const stageOfDay=n=>STAGES.find(s=>n>=s.from&&n<=s.to)||STAGES[0];
+const stageShort=s=>s.name.split('·')[1]?s.name.split('·')[1].trim():s.name;
+const dayMinutes=d=>Math.round(12+d.words.length*1.3+(d.grammar?d.grammar.length*1.5:0)+(d.reading?6:0)+(d.listen?4:0));
+function onbMatchDays(){
+  const rawQ=onb.q.trim().toLowerCase(),terms=stripAll(rawQ).split(/\s+/).filter(Boolean);
+  // When searching, search across all 220 days automatically; otherwise show the active level tab
+  const sg=terms.length?null:(STAGES[onb.stage-1]||STAGES[0]);
+  const out=[];
+  for(const d of COURSE){
+    if(sg&&(d.day<sg.from||d.day>sg.to))continue;
+    if(!terms.length){out.push({d,hits:[]});continue;}
+    const head=stripAll(`day ${d.day} ${d.day} ${d.title}`).toLowerCase();
+    const headHit=terms.every(q=>head.includes(q));
+    const hits=d.words.filter(w=>{const h=stripAll(`${w.vi} ${w.en}`).toLowerCase();return terms.every(q=>h.includes(q));});
+    if(headHit||hits.length)out.push({d,hits});
+    else{
+      const allHay=head+' '+stripAll(d.words.map(w=>w.vi+' '+w.en).join(' ')).toLowerCase();
+      if(terms.every(q=>allHay.includes(q)))out.push({d,hits:d.words.filter(w=>{const h=stripAll(`${w.vi} ${w.en}`).toLowerCase();return terms.some(q=>h.includes(q));})});
+    }
+  }
+  return out;
+}
+function onbSetMobileSheet(open){
+  onb.mobileDetail=open;
+  const p=$('onbDetailPanel');
+  if(p)p.classList.toggle('open',open);
+  document.body.style.overflow=open&&matchMedia('(max-width:819px)').matches?'hidden':'';
+}
+function confirmStartDay(n){
+  stopSpeech();
+  const clamped=Math.max(1,Math.min(LAST_DAY||TOTAL_DAYS,n));
+  progress.startDay=clamped;progress.onboarded=true;
+  raw.del(skey('vdc_fresh'));
+  viewDay=null;
+  save();scheduleCloudWrite(0);
+  closeOnboarding();syncSettingsUI();showView('today');window.scrollTo({top:0});
+}
+function closeOnboarding(){
+  stopSpeech();
+  onb.open=false;onb.mobileDetail=false;
+  document.body.style.overflow='';
+  document.body.classList.remove('onboarding');
+}
+function openOnboarding(opts={}){
+  if(!COURSE.length)return;
+  stopSpeech();
+  onb.open=true;onb.closable=!!opts.closable;
+  onb.step=opts.closable?'browse':'welcome';
+  onb.q='';onb.mobileDetail=false;
+  const cur=startDay();
+  onb.day=dayMap[cur]?cur:COURSE[0].day;
+  const idx=STAGES.findIndex(s=>onb.day>=s.from&&onb.day<=s.to);
+  onb.stage=idx>=0?idx+1:1;
+  document.body.classList.add('onboarding');
+  renderOnboardingShell();
+  applyTheme();
+  window.scrollTo({top:0});
+}
+function renderOnboardingShell(){
+  const box=$('onboarding'),who=ACCT?(ACCT.display||ACCT.name):'';
+  if(onb.step==='welcome'){
+    box.innerHTML=`<div class="onb-wel"><div class="onb-wel-in">
+      <div class="onb-wel-top">
+        <div class="brand"><span class="logo">Vi</span><span class="bname">Tiếng Việt<small>${TOTAL_DAYS} days · to B2</small></span></div>
+        <button type="button" class="topbtn" id="onbThemeBtn" title="Dark mode">${ic('moon')}</button>
+      </div>
+      <h1>Welcome${who?', '+escapeHtml(who):''}!</h1>
+      <p class="onb-wel-sub">Where would you like to start?</p>
+      <div class="onb-choices">
+        <button type="button" class="onb-choice main" id="onbStart1">
+          <span class="onb-cic">${ic('play')}</span>
+          <span class="onb-ctx"><b>Start from Day 1</b><span>New to Vietnamese — begin with greetings and basics.</span></span>
+          <span class="onb-go">${ic('arrow','sm')}</span>
+        </button>
+        <button type="button" class="onb-choice" id="onbGoBrowse">
+          <span class="onb-cic">${ic('book')}</span>
+          <span class="onb-ctx"><b>Preview words &amp; pick a day</b><span>Check what’s in each lesson first, then start from any day.</span></span>
+          <span class="onb-go">${ic('arrow','sm')}</span>
+        </button>
+      </div>
+      <p class="onb-wel-note">You can change your starting day anytime in Settings.</p>
+    </div></div>`;
+    $('onbThemeBtn').onclick=()=>{settings.theme=$('themeBtn').dataset.dark?'light':'dark';save();syncSettingsUI();applyTheme();};
+    $('onbStart1').onclick=()=>confirmStartDay(1);
+    $('onbGoBrowse').onclick=()=>{onb.step='browse';renderOnboardingShell();applyTheme();window.scrollTo({top:0});};
+    return;
+  }
+  const tabs=STAGES.map((s,i)=>`<button type="button" class="${onb.stage===i+1?'on':''}" data-ostg="${i+1}">${escapeHtml(stageShort(s))}</button>`).join('');
+  box.innerHTML=`<div class="onb-wrap">
+    <div class="onb-top">
+      <button type="button" class="onb-back" id="onbBackBtn">${ic('arrowl','sm')} ${onb.closable?'Back to course':'Back'}</button>
+      <button type="button" class="topbtn" id="onbThemeBtn" title="Dark mode">${ic('moon')}</button>
+    </div>
+    <div class="onb-hd">
+      <h1>Choose your starting day</h1>
+      <p>Tap any day to see its words. Earlier days stay unlocked.</p>
+    </div>
+    <div class="onb-bar">
+      <div class="onb-tabs" id="onbStages" role="tablist" aria-label="Course levels">${tabs}</div>
+      <div class="wsearch">${ic('search')}<input type="search" id="onbSearch" placeholder="Search topic, word or day…" autocomplete="off" spellcheck="false" value="${escapeHtml(onb.q)}"><button type="button" class="wclear" id="onbClear" hidden aria-label="Clear search">${ic('x','sm')}</button></div>
+    </div>
+    <div class="onb-split">
+      <div class="onb-list" id="onbList" role="listbox" aria-label="Lessons"></div>
+      <aside class="onb-panel" id="onbDetailPanel" aria-label="Selected day vocabulary"></aside>
+    </div>
+  </div>`;
+  $('onbBackBtn').onclick=()=>{if(onb.closable)closeOnboarding();else{stopSpeech();onb.step='welcome';renderOnboardingShell();applyTheme();window.scrollTo({top:0});}};
+  $('onbThemeBtn').onclick=()=>{settings.theme=$('themeBtn').dataset.dark?'light':'dark';save();syncSettingsUI();applyTheme();};
+  $('onbStages').onclick=e=>{const b=e.target.closest('[data-ostg]');if(!b)return;
+    onb.stage=+b.dataset.ostg;if(onb.q){onb.q='';$('onbSearch').value='';}
+    $('onbStages').querySelectorAll('button').forEach(x=>x.classList.toggle('on',+x.dataset.ostg===onb.stage));
+    renderOnboardingList(true);
+  };
+  $('onbSearch').oninput=e=>{onb.q=e.target.value;renderOnboardingList(false);};
+  $('onbClear').onclick=()=>{onb.q='';$('onbSearch').value='';renderOnboardingList(false);$('onbSearch').focus();};
+  renderOnboardingList(true);
+}
+function renderOnboardingList(scrollSel){
+  const rawQ=onb.q.trim().toLowerCase(),terms=stripAll(rawQ).split(/\s+/).filter(Boolean);
+  $('onbClear').hidden=!rawQ;
+  const list=onbMatchDays();onb.list=list;
+  if(list.length&&!list.some(x=>x.d.day===onb.day))onb.day=list[0].d.day;
+  const cur=startDay(),el=$('onbList');
+  if(!list.length){
+    el.innerHTML=`<div class="empty">${ic('search','lg')}<p>No lessons match “${escapeHtml(onb.q.trim())}”.</p></div>`;
+    renderOnboardingDetail();
+    return;
+  }
+  const qNote=terms.length?`<div class="onb-qnote">${list.length} day${list.length===1?'':'s'} across all ${LAST_DAY} days</div>`:'';
+  el.innerHTML=qNote+list.map(({d,hits})=>{
+    const cp=isCheckpoint(d.day),sel=d.day===onb.day,dn=progress.done[d.day];
+    const preview=(hits.length?hits:d.words).slice(0,3).map(w=>hlTerms(w.vi,terms)).join(' · ');
+    return `<button type="button" class="onb-row ${sel?'sel':''}" role="option" aria-selected="${sel}" data-oday="${d.day}">
+      <span class="onb-num ${cp?'cp':''}">${cp?ic('star','sm'):''}${d.day}</span>
+      <span class="onb-rtx">
+        <span class="onb-rt"><span>${hlTerms(d.title,terms)}</span>${d.day===cur&&onb.closable?'<span class="onb-tag">Current</span>':dn?`<span class="onb-tag">✓</span>`:''}</span>
+        <span class="onb-rw">${preview}</span>
+      </span>
+      <span class="onb-rgo">${ic('arrow','sm')}</span>
+    </button>`;
+  }).join('');
+  el.querySelectorAll('[data-oday]').forEach(b=>b.onclick=()=>{
+    onb.day=+b.dataset.oday;
+    el.querySelectorAll('.onb-row').forEach(x=>{const on=+x.dataset.oday===onb.day;x.classList.toggle('sel',on);x.setAttribute('aria-selected',String(on));});
+    renderOnboardingDetail();
+    if(matchMedia('(max-width:819px)').matches)onbSetMobileSheet(true);
+  });
+  if(scrollSel){const curRow=el.querySelector('.onb-row.sel');if(curRow)curRow.scrollIntoView({block:'nearest'});}
+  renderOnboardingDetail();
+}
+function renderOnboardingDetail(){
+  const panel=$('onbDetailPanel'),d=dayMap[onb.day];
+  if(!panel)return;
+  if(!d){panel.innerHTML=`<div class="onb-panel-body"><div class="empty">${ic('book','lg')}<p>Pick a day to see its words.</p></div></div>`;return;}
+  const st=stageOfDay(d.day),cp=isCheckpoint(d.day),cur=startDay();
+  const rawQ=onb.q.trim().toLowerCase(),terms=stripAll(rawQ).split(/\s+/).filter(Boolean);
+  const idx=onb.list.findIndex(x=>x.d.day===d.day);
+  const prevD=idx>0?onb.list[idx-1].d.day:(idx<0&&d.day>1?d.day-1:null);
+  const nextD=idx>=0&&idx<onb.list.length-1?onb.list[idx+1].d.day:(idx<0&&d.day<LAST_DAY?d.day+1:null);
+  const stepNav=`<div class="onb-stepbtns"><button type="button" class="iconbtn" data-ostep="${prevD||''}" ${prevD?'':'disabled'} title="Previous day" aria-label="Previous day">${ic('arrowl','sm')}</button><span class="onb-pos">Day ${d.day}</span><button type="button" class="iconbtn" data-ostep="${nextD||''}" ${nextD?'':'disabled'} title="Next day" aria-label="Next day">${ic('arrow','sm')}</button></div>`;
+  const meta=[`${d.words.length} words`,`~${dayMinutes(d)} min`,cp?'Checkpoint':'',d.grammar&&d.grammar.length?'Grammar':'',d.reading?'Reading':'',d.listen?'Dialogue':''].filter(Boolean).join(' · ');
+  const footNote=d.day===1?'Start from the beginning':`Days 1–${d.day-1} stay unlocked anytime`;
+  const ctaLabel=onb.closable&&d.day===cur?`Keep Day ${d.day}`:`Start from Day ${d.day}`;
+  panel.innerHTML=`<div class="onb-sheet-bar">
+      <button type="button" class="onb-back" id="onbSheetBack">${ic('arrowl','sm')} All days</button>
+      ${stepNav}
+    </div>
+    <div class="onb-panel-hd">
+      <div class="onb-panel-top">
+        <span class="daylabel ${cp?'cp':''}">${cp?ic('star','sm'):''}Day ${d.day} · ${escapeHtml(stageShort(st))}</span>
+        ${stepNav}
+      </div>
+      <h2>${escapeHtml(d.title)}</h2>
+      <p class="onb-pmeta">${meta}</p>
+    </div>
+    <div class="onb-panel-body" id="onbDetailBody">
+      <div class="onb-words">${d.words.map(w=>`<div class="onb-wrow"><div class="wtx"><div class="vi">${hlTerms(w.vi,terms)}</div><div class="en">${hlTerms(w.en,terms)}</div></div><button type="button" class="iconbtn" data-speak="${escapeHtml(w.vi)}" title="Listen">${ic('speaker')}</button></div>`).join('')}</div>
+    </div>
+    <div class="onb-foot">
+      <small>${footNote}</small>
+      <button type="button" class="primary" id="onbConfirmBtn">${ctaLabel} ${ic('arrow','sm')}</button>
+    </div>`;
+  if($('onbSheetBack'))$('onbSheetBack').onclick=()=>onbSetMobileSheet(false);
+  panel.querySelectorAll('[data-ostep]').forEach(b=>b.onclick=()=>{
+    const nxt=+b.dataset.ostep;if(!nxt||!dayMap[nxt])return;
+    onb.day=nxt;
+    const listEl=$('onbList');
+    if(listEl){listEl.querySelectorAll('.onb-row').forEach(x=>{const on=+x.dataset.oday===onb.day;x.classList.toggle('sel',on);x.setAttribute('aria-selected',String(on));});
+      const curRow=listEl.querySelector('.onb-row.sel');if(curRow)curRow.scrollIntoView({block:'nearest'});}
+    renderOnboardingDetail();
+    const bd=$('onbDetailBody');if(bd)bd.scrollTop=0;
+  });
+  $('onbConfirmBtn').onclick=()=>confirmStartDay(d.day);
+}
+addEventListener('resize',()=>{if(onb.open&&onb.mobileDetail&&!matchMedia('(max-width:819px)').matches)document.body.style.overflow='';});
+
 // ---------- Settings ----------
 function applyTheme(){const t=settings.theme||'auto',root=document.documentElement;
   if(t==='auto'){if(!hosted)root.removeAttribute('data-theme');}else root.setAttribute('data-theme',t);
   const dark=t==='dark'||(t==='auto'&&(root.getAttribute('data-theme')==='dark'||(root.getAttribute('data-theme')!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)));
   const b=$('themeBtn');b.dataset.dark=dark?'1':'';b.innerHTML=ic(dark?'sun':'moon');b.title=dark?'Light mode':'Dark mode';
+  const ob=$('onbThemeBtn');if(ob){ob.innerHTML=ic(dark?'sun':'moon');ob.title=dark?'Light mode':'Dark mode';}
   const m=document.querySelector('meta[name=theme-color]');if(m)m.content=dark?'#121614':'#f7f4ec';}
 $('themeBtn').onclick=()=>{settings.theme=$('themeBtn').dataset.dark?'light':'dark';save();syncSettingsUI();applyTheme();};
 $('helpBtn').onclick=()=>showView('help');$('saveChip').onclick=$('voiceChip').onclick=()=>showView('settings');
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme);
-function syncSettingsUI(){$('revMax').value=String(settings.reviews||80);$('themeSel').value=settings.theme||'auto';$('voiceSource').value=settings.source;$('voiceSpeed').value=settings.speed;$('telex').checked=settings.telex;$('autoplay').checked=settings.autoplay;}
+function syncSettingsUI(){$('revMax').value=String(settings.reviews||80);$('themeSel').value=settings.theme||'auto';$('voiceSource').value=settings.source;$('voiceSpeed').value=settings.speed;$('telex').checked=settings.telex;$('autoplay').checked=settings.autoplay;
+  const sd=startDay(),el=$('startDayStatus');if(el)el.textContent=`Starting from Day ${sd}${dayMap[sd]?' · '+dayMap[sd].title:''}`;}
 syncSettingsUI();
+$('changeStartBtn').onclick=()=>openOnboarding({closable:true});
 $('voiceSource').onchange=e=>{settings.source=e.target.value;onlineFailed=false;save();updateVoiceStatus();};
 $('voiceSpeed').onchange=e=>{settings.speed=e.target.value;save();};
 $('themeSel').onchange=e=>{settings.theme=e.target.value;save();applyTheme();};
@@ -17835,13 +18136,13 @@ $('importBtn').onclick=()=>$('importFile').click();
 $('importFile').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const d=JSON.parse(t);if(!d||d.app!=='vietnamese-daily-course')throw new Error('not a progress file');applySnapshot(mergeSnaps(snapshot(),d));$('backupMsg').textContent='Progress added to your account.';})
   .catch(err=>{$('backupMsg').textContent='Could not import: '+err.message;});e.target.value='';};
 let resetArmed=false;$('resetBtn').onclick=()=>{if(!resetArmed){resetArmed=true;$('resetBtn').textContent='Tap again to erase everything';setTimeout(()=>{resetArmed=false;$('resetBtn').textContent='Reset progress';},4000);return;}
-  progress={done:{},streak:0,last:null};srs={};forgot={};sph={sets:[]};rebuildSphWords();session=null;pausedSession=null;sphUi.mode='home';sphUi.setId=null;sphUi.draft=null;save();resetArmed=false;$('resetBtn').textContent='Reset progress';updateStats();showView('today');};
+  progress={done:{},streak:0,last:null,startDay:1,onboarded:true};raw.del(skey('vdc_startBannerNo'));srs={};forgot={};sph={sets:[]};rebuildSphWords();session=null;pausedSession=null;viewDay=null;sphUi.mode='home';sphUi.setId=null;sphUi.draft=null;save();resetArmed=false;$('resetBtn').textContent='Reset progress';syncSettingsUI();updateStats();showView('today');};
 
 // Enter moves on when no answer box is focused
-document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.target.tagName==='INPUT'||e.target.tagName==='BUTTON')return;const nx=$('nextBtn');if(nx&&!nx.hidden&&document.querySelector('#view-today.active')){e.preventDefault();nx.click();}});
+document.addEventListener('keydown',e=>{if(onb.open||e.key!=='Enter'||e.target.tagName==='INPUT'||e.target.tagName==='BUTTON')return;const nx=$('nextBtn');if(nx&&!nx.hidden&&document.querySelector('#view-today.active')){e.preventDefault();nx.click();}});
 
 // Testing helpers (console): VDC.shiftDays(1) moves the calendar forward one day
-window.VDC={shiftDays(n){store.set('vdc_clock',clock+n);location.reload();},resetClock(){store.set('vdc_clock',0);location.reload();},telex,grade,canon,applyTone};
+window.VDC={shiftDays(n){store.set('vdc_clock',clock+n);location.reload();},resetClock(){store.set('vdc_clock',0);location.reload();},openOnboarding,telex,grade,canon,applyTone};
 
 if(session){pausedSession=isSide(session)?null:session;session=null;}
 if(ACCT&&repairSrs(srs,progress.done))save({at:store.get('vdc_savedAt',0),quiet:true}); // memory boxes saved by the older version; the next sync sends the repaired copy
@@ -17853,11 +18154,18 @@ if(ACCT){const who=ACCT.display||ACCT.name;$('acctAv').textContent=who.slice(0,1
 const acctMenu=open=>{$('acctMenu').hidden=!open;$('acctBtn').setAttribute('aria-expanded',String(open));};
 $('acctBtn').onclick=e=>{e.stopPropagation();acctMenu($('acctMenu').hidden);};
 document.addEventListener('click',e=>{if(!$('acctMenu').hidden&&!e.target.closest('.acct'))acctMenu(false);});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')acctMenu(false);});
-// Left/Right arrows: inside a lesson = previous/next step; on the Today card = previous/next lesson (not while typing or inside the lesson picker)
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){acctMenu(false);if(onb.open){if(onb.mobileDetail)onbSetMobileSheet(false);else if(onb.closable)closeOnboarding();}}});
+// Left/Right arrows: inside onboarding = previous/next day; inside a lesson = previous/next step; on the Today card = previous/next lesson
 document.addEventListener('keydown',e=>{
   if((e.key!=='ArrowLeft'&&e.key!=='ArrowRight')||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
   const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT')return;
+  if(onb.open){
+    if(onb.step==='browse'){
+      const b=document.querySelector(`#onbDetailPanel .onb-panel-hd [data-ostep]:${e.key==='ArrowLeft'?'first-of-type':'last-of-type'}`);
+      if(b&&!b.disabled){e.preventDefault();b.click();}
+    }
+    return;
+  }
   if(!document.querySelector('#view-today.active'))return;
   if(session){
     if(e.key==='ArrowLeft'){const b=$('backBtn');if(b){e.preventDefault();b.click();}}
@@ -17868,7 +18176,11 @@ document.addEventListener('keydown',e=>{
   }
 });
 $('logoutTop').onclick=$('switchBtn').onclick=()=>{$('logoutTop').disabled=$('switchBtn').disabled=true;signOut();};
-if(ACCT){renderToday();pullCloud();}
+if(ACCT){
+  renderToday();
+  if(store.get('vdc_fresh',false)&&!Object.keys(progress.done).length&&!progress.onboarded)openOnboarding({closable:false});
+  pullCloud();
+}
 else{setAuthMode('login');const m=raw.get('vdc_authMsg','');if(m){raw.del('vdc_authMsg');$('authErr').textContent=m;$('authErr').hidden=false;}$('authName').focus();}
 </script>
 </body>
